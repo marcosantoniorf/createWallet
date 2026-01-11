@@ -1,0 +1,32 @@
+//Importando as dependências
+const bip32 = require('bip32') 
+const bip39 = require('bip39') 
+const bitcoin = require('bitcoinjs-lib')
+
+//Testnet
+const network = bitcoin.networks.testnet
+
+//Derivação de carteiras
+const path = `m/44'/1'/0'/0/0`
+
+//Criando o mnemonico para a seed
+const mnemonic = bip39.generateMnemonic()
+const seed = bip39.mnemonicToSeedSync(mnemonic)
+
+
+//Criando a raiz da carteira
+const root = bip32.fromSeed(seed, network)
+
+//Criando uma conta
+const node = root.derivePath(path)
+
+const { address } = bitcoin.payments.p2pkh({
+  pubkey: node.publicKey,
+  network
+})
+
+//Apresentando resultado
+console.log("Carteira Gerada")
+console.log("Endereço:", address)
+console.log("Chave Privada (WIF):", node.toWIF())
+console.log("Seed:", mnemonic)
